@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Project Detail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/detail.css">
+</head>
+<body>
+
+<!-- NAVBAR (sama dengan halaman utama) -->
+<!-- <nav class="navbar navbar-expand-lg shadow navbar-custom" id="navbar">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html#home">Adam Fauzan</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><a class="nav-link" href="index.html#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="index.html#skills">Skills</a></li>
+        <li class="nav-item"><a class="nav-link active" href="index.html#projects">Projects</a></li>
+        <li class="nav-item"><a class="btn-gold ms-lg-3" href="index.html#contact">Hire Me</a></li>
+      </ul>
+    </div>
+  </div>
+</nav> -->
+
+<section class="project-detail">
+  <div class="detail-wrap">
+    <div class="breadcrumb">
+      <a href="index.html#projects">← Back</a>
+      <span>Projects</span> › <strong id="crumb">…</strong>
+    </div>
+    <div class="content" id="content"><p>Memuat project...</p></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const nav = document.getElementById("navbar");
+  const onScroll = () => nav.classList.toggle("navbar-scrolled", scrollY > 60);
+  addEventListener("scroll", onScroll); onScroll();
+</script>
+<script type="module">
+  import { db, esc, url } from "./js/supabase.js";
+
+  const id = new URLSearchParams(location.search).get("id");
+  const box = document.getElementById("content");
+  const { data: p, error } = id
+    ? await db.from("projects").select("*").eq("id", id).maybeSingle()
+    : { data: null };
+
+  if (error || !p) {
+    box.innerHTML = '<p>Project tidak ditemukan. <a href="index.html#projects">Kembali</a></p>';
+  } else {
+    document.title = p.title + " | Project Detail";
+    document.getElementById("crumb").textContent = p.title;
+    const tech = p.tech || [], feats = p.features || [];
+    box.innerHTML = `
+      <div class="left">
+        <h1>${esc(p.title)}</h1>
+        <div class="line"></div>
+        <p class="description">${esc(p.description || p.short_desc)}</p>
+        ${tech.length || feats.length ? `
+        <div class="stats">
+          ${tech.length ? `<div class="stat-card"><h3>${tech.length}</h3><span>Total Teknologi</span></div>` : ""}
+          ${feats.length ? `<div class="stat-card"><h3>${feats.length}</h3><span>Fitur Utama</span></div>` : ""}
+        </div>` : ""}
+        <div class="buttons">
+          ${p.github_url ? `<a href="${url(p.github_url)}" class="btn primary" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Lihat di GitHub</a>` : ""}
+          ${p.demo_url ? `<a href="${url(p.demo_url)}" class="btn secondary" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo</a>` : ""}
+        </div>
+        ${tech.length ? `<div class="tech"><h4>Technologies Used</h4>${tech.map(t => `<span class="badge">${esc(t)}</span>`).join("")}</div>` : ""}
+      </div>
+      <div class="right">
+        <div class="image-card"><img src="${url(p.image_url)}" alt="${esc(p.title)}"></div>
+        ${feats.length ? `<div class="feature-card"><h3>⭐ Key Features</h3><ul>${feats.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+      </div>`;
+  }
+</script>
+</body>
+</html>
